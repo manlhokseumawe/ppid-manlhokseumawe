@@ -127,7 +127,7 @@
       .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .stat-box { padding: 10px 6px; }
       .stat-num { font-size: 1.3rem; }
-      .a11y-bar { padding: 12px; }
+      .aksesibilitas { left: 12px; bottom: 12px; }
       footer { padding: 20px 16px; }
     }
     @media (max-width: 380px) {
@@ -146,6 +146,43 @@
     .card h3, .card h2 { margin-top: 0; color: var(--hijau-utama); letter-spacing: -0.025em; }
     .card h2 { line-height: 1.25; }
     .card h3 { line-height: 1.3; }
+    button.btn { width: 100%; font: inherit; cursor: pointer; }
+    .manual-dialog {
+      width: min(560px, calc(100% - 32px));
+      max-height: min(90vh, 720px);
+      padding: 24px;
+      color: var(--teks);
+      background: var(--kartu);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+    }
+    .manual-dialog::backdrop { background: rgb(9 25 16 / 60%); }
+    .manual-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .manual-dialog h2 { margin: 0 0 12px; color: var(--hijau-utama); line-height: 1.25; }
+    .dialog-close {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--teks);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .manual-detail { margin: 16px 0; }
+    .manual-detail address { margin-top: 4px; font-style: normal; }
+    .manual-detail p { margin: 4px 0 0; }
+    .manual-hours { color: var(--muted); font-size: 0.92rem; }
+    .maps-button { margin: 18px 0 0; }
+    body.kontras-tinggi .manual-dialog { background: #111; color: #fff; }
+    body.kontras-tinggi .manual-dialog h2 { color: #ffeb3b; }
+    @media (max-width: 480px) {
+      .manual-dialog { padding: 18px; }
+      .manual-dialog h2 { font-size: 1.2rem; }
+    }
 
     .btn {
       display: block;
@@ -178,6 +215,42 @@
       gap: 10px;
       text-align: center;
     }
+    .visitor-total {
+      margin: 0 0 14px;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--hijau-utama);
+    }
+    .visitor-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      align-items: end;
+      gap: 8px;
+      min-height: 150px;
+      padding: 12px 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .visitor-day {
+      display: flex;
+      min-width: 0;
+      height: 138px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      text-align: center;
+    }
+    .visitor-bar-value { font-size: 0.72rem; color: var(--muted); }
+    .visitor-bar {
+      width: min(100%, 28px);
+      min-height: 3px;
+      border-radius: 5px 5px 0 0;
+      background: var(--hijau-utama);
+    }
+    .visitor-day-label { padding-bottom: 6px; font-size: 0.7rem; color: var(--muted); }
+    body.kontras-tinggi .visitor-total { color: #ffeb3b; }
+    body.mode-gelap .visitor-total { color: #8fe0ae; }
     .stat-box {
       background: var(--bg);
       padding: 12px;
@@ -229,24 +302,79 @@
     body.kontras-tinggi .maklumat { background: #111; color: #fff; }
     body.kontras-tinggi .btn-outline { background: #111; color: #fff; }
 
-    /* Bilah Aksesibilitas */
-    .a11y-bar {
-      background: var(--kartu);
-      border-top: 2px solid var(--hijau-utama);
-      padding: 12px 20px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
+    /* Panel aksesibilitas mengambang */
+    .aksesibilitas {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 40;
     }
-    .a11y-bar button {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+    .aksesibilitas-trigger {
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--hijau-utama);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
       cursor: pointer;
-      font-size: 0.82rem;
     }
+    .aksesibilitas-trigger:hover { background: var(--hijau-gelap); }
+    .aksesibilitas-trigger { display: grid; place-items: center; width: 52px; height: 52px; padding: 10px; }
+    .aksesibilitas-trigger svg { display: block; width: 28px; height: 28px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .aksesibilitas-panel {
+      position: absolute;
+      left: 0;
+      bottom: 60px;
+      width: min(250px, calc(100vw - 32px));
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--kartu);
+      box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
+    }
+    .aksesibilitas-panel[hidden] { display: none; }
+    .aksesibilitas-panel button {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--teks);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .aksesibilitas-panel button + button { margin-top: 7px; }
+    body.mode-gelap {
+      --bg: #151a17;
+      --kartu: #202723;
+      --teks: #edf3ef;
+      --muted: #b4c0b8;
+      --border: #46534a;
+    }
+    body.mode-gelap .maklumat {
+      background: linear-gradient(135deg, #1c3527, #202723);
+    }
+    body.mode-gelap .btn-outline { background: #202723; color: #c8f0d7; }
+    body.mode-gelap .btn-outline:hover,
+    body.mode-gelap .copy-ticket:hover { background: #2b3b31; }
+    body.mode-gelap .copy-ticket { background: #202723; color: #c8f0d7; }
     footer {
       background: var(--hijau-gelap);
       color: #e5ece8;
@@ -271,6 +399,10 @@
     }
     .back-to-top:hover { background: var(--hijau-gelap); }
     .back-to-top[hidden] { display: none; }
+    html { scroll-padding-top: 110px; }
+    @media (max-width: 720px) {
+      html { scroll-padding-top: 155px; }
+    }
     @media (prefers-reduced-motion: no-preference) {
       html { scroll-behavior: smooth; }
     }
@@ -309,7 +441,7 @@
       <div class="card">
         <h3>Permohonan Informasi</h3>
         <a class="btn btn-primary" href="#form-permohonan">Permohonan Informasi Online</a>
-        <a class="btn btn-outline" href="#panduan-manual">Permohonan Manual</a>
+        <button class="btn btn-outline" type="button" id="buka-permohonan-manual">Permohonan Manual</button>
         <small style="color:var(--muted)">Sudah punya tiket? <a href="#cek-status">Cek Status</a></small>
       </div>
 
@@ -340,7 +472,11 @@
           <p style="margin:8px 0 0">
             Kami berkomitmen memberikan layanan informasi publik secara terbuka, akuntabel, cepat, tepat waktu,
             berbiaya ringan (tanpa biaya permohonan), dan sederhana sesuai UU No. 14 Tahun 2008.
-            Informasi yang dikecualikan tetap dilindungi sesuai peraturan perundang-undangan.
+          </p>
+          <p style="margin:16px 0 0">
+            Tertanda,<br />
+            <strong>Pejabat Pengelola Informasi dan Dokumentasi</strong><br />
+            MAN Kota Lhokseumawe
           </p>
         </div>
 
@@ -383,13 +519,26 @@
         </form>
       </div>
 
-      <div class="card" id="panduan-manual">
-        <h3>Permohonan Manual</h3>
-        <p>Ajukan permohonan secara langsung melalui sekretariat PPID di alamat pada bagian Kontak pada jam kerja. Cantumkan informasi yang diminta dan kontak aktif.</p>
-      </div>
+      <dialog class="manual-dialog" id="dialog-permohonan-manual" aria-labelledby="judul-permohonan-manual">
+        <div class="manual-dialog-header">
+          <h2 id="judul-permohonan-manual">Permohonan Informasi Manual</h2>
+          <button class="dialog-close" type="button" id="tutup-permohonan-manual" aria-label="Tutup popup">&times;</button>
+        </div>
+        <p>Ajukan permohonan secara langsung melalui sekretariat PPID pada jam kerja. Cantumkan informasi yang diminta dan kontak aktif.</p>
+        <div class="manual-detail">
+          <strong>Alamat Madrasah</strong>
+          <address>Jl. Samudera, Lr. Pelangi No. 8, Kp. Jawa Lama, Kec. Banda Sakti, Kota Lhokseumawe, Aceh 24351</address>
+        </div>
+        <div class="manual-detail">
+          <strong>Kontak PPID</strong>
+          <p><a href="tel:+6285260036720">0852-6003-6720</a><br /><a href="mailto:man2lhok@gmail.com">man2lhok@gmail.com</a></p>
+        </div>
+        <p class="manual-hours">Jam layanan: Senin–Kamis &amp; Sabtu, 07.30–14.30 WIB; Jumat, 07.30–11.30 WIB.</p>
+        <a class="btn btn-primary maps-button" href="https://maps.app.goo.gl/eU84nnr41DDvrbqg7" target="_blank" rel="noopener">Buka Arah di Google Maps</a>
+      </dialog>
 
       <div class="card" id="form-keberatan">
-        <h3>Pengajuan Keberatan</h3>
+        <h3>Pengajuan Keberatan Informasi</h3>
         <form onsubmit="kirimPengajuan(event, 'keberatan')">
           <p><label>Nama Lengkap<br /><input name="nama" type="text" autocomplete="name" required style="width:100%;padding:8px" /></label></p>
           <p><label>Email Aktif<br /><input name="email" type="email" autocomplete="email" required style="width:100%;padding:8px" /></label></p>
@@ -440,14 +589,32 @@
           Menghubungkan ke database PPID...
         </small>
       </div>
+
+      <div class="card" aria-labelledby="judul-stat-pengunjung">
+        <h3 id="judul-stat-pengunjung">Statistik Pengunjung</h3>
+        <p class="visitor-total" id="total-pengunjung" aria-live="polite">0</p>
+        <small style="color:var(--muted)">Kunjungan tercatat</small>
+        <div class="visitor-chart" id="grafik-pengunjung" role="img" aria-label="Grafik kunjungan selama 7 hari terakhir"></div>
+        <small style="display:block;margin-top:10px;color:var(--muted)">Grafik menampilkan kunjungan 7 hari terakhir.</small>
+      </div>
     </aside>
   </main>
 
-  <div class="a11y-bar" aria-label="Bilah Aksesibilitas">
-    <button type="button" onclick="ubahUkuran(1)">Ukuran Normal</button>
-    <button type="button" onclick="ubahUkuran(1.12)">Perbesar Teks</button>
-    <button type="button" onclick="document.body.classList.toggle('skala-abu')">Skala Abu-Abu</button>
-    <button type="button" onclick="document.body.classList.toggle('kontras-tinggi')">Kontras Tinggi</button>
+  <div class="aksesibilitas">
+    <div class="aksesibilitas-panel" id="panel-aksesibilitas" aria-label="Pengaturan tampilan" hidden>
+      <button type="button" onclick="ubahUkuran(1)">Ukuran Normal</button>
+      <button type="button" onclick="ubahUkuran(1.12)">Perbesar Teks</button>
+      <button type="button" onclick="document.body.classList.toggle('skala-abu')">Skala Abu-Abu</button>
+      <button type="button" onclick="document.body.classList.toggle('kontras-tinggi')">Kontras Tinggi</button>
+      <button type="button" onclick="document.body.classList.toggle('mode-gelap')">Mode Gelap/Terang</button>
+    </div>
+    <button class="aksesibilitas-trigger" id="tombol-aksesibilitas" type="button" aria-label="Aksesibilitas" aria-expanded="false" aria-controls="panel-aksesibilitas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="4.5" r="2" />
+        <path d="M5 9h14M12 7v5m0 0-4 8m4-8 4 8M8 12l-3 4m11-4 3 4" />
+      </svg>
+      <span class="sr-only">Aksesibilitas</span>
+    </button>
   </div>
 
   <footer>
@@ -458,6 +625,28 @@
   </button>
 
   <script>
+    const dialogPermohonanManual = document.getElementById('dialog-permohonan-manual');
+    document.getElementById('buka-permohonan-manual').addEventListener('click', () => dialogPermohonanManual.showModal());
+    document.getElementById('tutup-permohonan-manual').addEventListener('click', () => dialogPermohonanManual.close());
+    dialogPermohonanManual.addEventListener('click', (event) => {
+      if (event.target === dialogPermohonanManual) dialogPermohonanManual.close();
+    });
+
+    const tombolAksesibilitas = document.getElementById('tombol-aksesibilitas');
+    const panelAksesibilitas = document.getElementById('panel-aksesibilitas');
+    tombolAksesibilitas.addEventListener('click', () => {
+      const akanDibuka = panelAksesibilitas.hidden;
+      panelAksesibilitas.hidden = !akanDibuka;
+      tombolAksesibilitas.setAttribute('aria-expanded', String(akanDibuka));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panelAksesibilitas.hidden) {
+        panelAksesibilitas.hidden = true;
+        tombolAksesibilitas.setAttribute('aria-expanded', 'false');
+        tombolAksesibilitas.focus();
+      }
+    });
+
     const tombolKeAtas = document.getElementById('back-to-top');
     function perbaruiTombolKeAtas() {
       const sudahDiBawah = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
@@ -469,7 +658,69 @@
     perbaruiTombolKeAtas();
 
     // Ganti dengan URL Web App Google Apps Script Anda setelah Deploy
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGwJ1FUd1pLFt9eY628hU4r-kkzYH1dfNg6m5ZuXKO0i0WfURmcevf_GUHjPB390T7XQ/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0uhBwyOvmdZz-PFLu9KOOOEQ47Ig9x6c8aWftNSsRi78TI4P71I9vXhiukZoKrBDbng/exec';
+
+    async function muatStatistikPengunjung() {
+      const totalEl = document.getElementById('total-pengunjung');
+      const grafikEl = document.getElementById('grafik-pengunjung');
+      if (!totalEl || !grafikEl) return;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?target=ppid&action=visitorStats', { cache: 'no-store' });
+        const json = await res.json();
+        if (!json.ok || !json.visitors) throw new Error('Statistik tidak tersedia.');
+
+        totalEl.textContent = Number(json.visitors.total || 0).toLocaleString('id-ID');
+        const hari = (json.visitors.days || []).map((item) => ({
+          label: new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short' })
+            .format(new Date(item.date + 'T12:00:00')),
+          jumlah: Number(item.count) || 0
+        }));
+        const tertinggi = Math.max(1, ...hari.map((item) => item.jumlah));
+        grafikEl.replaceChildren();
+        hari.forEach(({ label, jumlah }) => {
+          const kolom = document.createElement('div');
+          kolom.className = 'visitor-day';
+          const nilai = document.createElement('span');
+          nilai.className = 'visitor-bar-value';
+          nilai.textContent = jumlah;
+          const batang = document.createElement('div');
+          batang.className = 'visitor-bar';
+          batang.style.height = `${Math.max(3, (jumlah / tertinggi) * 90)}px`;
+          batang.setAttribute('aria-hidden', 'true');
+          const tanggal = document.createElement('span');
+          tanggal.className = 'visitor-day-label';
+          tanggal.textContent = label;
+          kolom.append(nilai, batang, tanggal);
+          grafikEl.append(kolom);
+        });
+      } catch {
+        totalEl.textContent = '—';
+        grafikEl.replaceChildren();
+        grafikEl.setAttribute('aria-label', 'Statistik pengunjung global tidak dapat dimuat dari server.');
+      }
+    }
+
+    async function catatPengunjung() {
+      const kunciSesi = 'ppid-man-lhokseumawe-kunjungan-sesi-v2';
+      try {
+        let sessionId = sessionStorage.getItem(kunciSesi);
+        if (!sessionId) {
+          sessionId = window.crypto && typeof window.crypto.randomUUID === 'function'
+            ? window.crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          sessionStorage.setItem(kunciSesi, sessionId);
+        }
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ target: 'ppid', action: 'recordVisit', sessionId })
+        });
+      } catch {
+        // Statistik tetap dimuat; kunjungan tidak tercatat jika server atau penyimpanan browser gagal.
+      }
+      muatStatistikPengunjung();
+    }
 
     function updateJam() {
       const el = document.getElementById('jam-sekarang');
@@ -618,6 +869,7 @@
     }
 
     muatStatistik();
+    catatPengunjung();
   </script>
 </body>
 </html>
