@@ -128,6 +128,8 @@
       .stat-box { padding: 10px 6px; }
       .stat-num { font-size: 1.3rem; }
       .aksesibilitas { left: 12px; bottom: 12px; }
+      .music-controls { right: 12px; bottom: 72px; }
+      .music-player-wrap { right: 12px; bottom: 124px; }
       footer { padding: 20px 16px; }
     }
     @media (max-width: 380px) {
@@ -222,33 +224,100 @@
       line-height: 1.2;
       color: var(--hijau-utama);
     }
-    .visitor-chart {
+    .music-controls {
+      position: fixed;
+      right: 20px;
+      bottom: 82px;
+      z-index: 30;
+    }
+    .music-toggle {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      align-items: end;
-      gap: 8px;
-      min-height: 150px;
-      padding: 12px 8px 0;
-      border-bottom: 1px solid var(--border);
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--kartu);
+      color: var(--teks);
+      font: inherit;
+      box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+      cursor: pointer;
     }
-    .visitor-day {
-      display: flex;
-      min-width: 0;
-      height: 138px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 5px;
-      text-align: center;
+    .music-toggle::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #252525 0 2px, #333 3px 4px, #252525 5px 6px);
+      box-shadow: inset 0 0 0 5px #181818;
     }
-    .visitor-bar-value { font-size: 0.72rem; color: var(--muted); }
-    .visitor-bar {
-      width: min(100%, 28px);
-      min-height: 3px;
-      border-radius: 5px 5px 0 0;
+    .music-toggle.is-playing::before { animation: vinyl-spin 2.4s linear infinite; }
+    .music-icon {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--emas);
+      border-radius: 50%;
       background: var(--hijau-utama);
+      color: transparent;
+      font-size: 0;
     }
-    .visitor-day-label { padding-bottom: 6px; font-size: 0.7rem; color: var(--muted); }
+    @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .music-toggle.is-playing::before { animation: none; }
+    }
+    .music-toggle:hover { border-color: var(--hijau-utama); }
+    .music-panel {
+      position: absolute;
+      right: 0;
+      bottom: 58px;
+      width: 180px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--kartu);
+      box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
+    }
+    .music-panel[hidden] { display: none; }
+    .music-panel button {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--teks);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .music-panel button + button { margin-top: 7px; }
+    body.kontras-tinggi .music-panel { background: #111; }
+    body.kontras-tinggi .music-panel button { background: #111; color: #fff; }
+    .music-player-wrap,
+    .music-player-wrap.is-visible {
+      position: fixed;
+      left: -10000px;
+      bottom: 0;
+      z-index: 29;
+      width: 200px;
+      height: 200px;
+      overflow: hidden;
+      border: 0;
+      background: transparent;
+      visibility: visible;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #youtube-player, #youtube-player iframe { display: block; width: 200px; height: 200px; border: 0; }
+    body.kontras-tinggi .music-toggle { background: #111; color: #fff; }
     body.kontras-tinggi .visitor-total { color: #ffeb3b; }
     body.mode-gelap .visitor-total { color: #8fe0ae; }
     .stat-box {
@@ -594,8 +663,6 @@
         <h3 id="judul-stat-pengunjung">Statistik Pengunjung</h3>
         <p class="visitor-total" id="total-pengunjung" aria-live="polite">0</p>
         <small style="color:var(--muted)">Kunjungan tercatat</small>
-        <div class="visitor-chart" id="grafik-pengunjung" role="img" aria-label="Grafik kunjungan selama 7 hari terakhir"></div>
-        <small style="display:block;margin-top:10px;color:var(--muted)">Grafik menampilkan kunjungan 7 hari terakhir.</small>
       </div>
     </aside>
   </main>
@@ -620,6 +687,17 @@
   <footer>
     Copyright © 2026 PPID MAN Kota Lhokseumawe • Mengacu pada semangat keterbukaan informasi publik.
   </footer>
+  <div class="music-player-wrap" id="pemutar-musik" aria-hidden="true">
+    <div id="youtube-player"></div>
+  </div>
+  <div class="music-controls">
+    <div class="music-panel" id="panel-musik" aria-label="Kontrol musik" hidden>
+      <button type="button" id="musik-putar">Putar</button>
+      <button type="button" id="musik-jeda">Jeda</button>
+      <button type="button" id="musik-berhenti">Berhenti</button>
+    </div>
+    <button class="music-toggle" id="tombol-musik" type="button" aria-label="Buka kontrol musik" title="Kontrol musik" aria-expanded="false" aria-controls="panel-musik" aria-pressed="false"><span class="music-icon" aria-hidden="true"></span></button>
+  </div>
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Gulir kembali ke bagian atas" hidden>
     ↑
   </button>
@@ -662,44 +740,20 @@
 
     async function muatStatistikPengunjung() {
       const totalEl = document.getElementById('total-pengunjung');
-      const grafikEl = document.getElementById('grafik-pengunjung');
-      if (!totalEl || !grafikEl) return;
+      if (!totalEl) return;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL + '?target=ppid&action=visitorStats', { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok || !json.visitors) throw new Error('Statistik tidak tersedia.');
-
         totalEl.textContent = Number(json.visitors.total || 0).toLocaleString('id-ID');
-        const hari = (json.visitors.days || []).map((item) => ({
-          label: new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short' })
-            .format(new Date(item.date + 'T12:00:00')),
-          jumlah: Number(item.count) || 0
-        }));
-        const tertinggi = Math.max(1, ...hari.map((item) => item.jumlah));
-        grafikEl.replaceChildren();
-        hari.forEach(({ label, jumlah }) => {
-          const kolom = document.createElement('div');
-          kolom.className = 'visitor-day';
-          const nilai = document.createElement('span');
-          nilai.className = 'visitor-bar-value';
-          nilai.textContent = jumlah;
-          const batang = document.createElement('div');
-          batang.className = 'visitor-bar';
-          batang.style.height = `${Math.max(3, (jumlah / tertinggi) * 90)}px`;
-          batang.setAttribute('aria-hidden', 'true');
-          const tanggal = document.createElement('span');
-          tanggal.className = 'visitor-day-label';
-          tanggal.textContent = label;
-          kolom.append(nilai, batang, tanggal);
-          grafikEl.append(kolom);
-        });
       } catch {
         totalEl.textContent = '—';
-        grafikEl.replaceChildren();
-        grafikEl.setAttribute('aria-label', 'Statistik pengunjung global tidak dapat dimuat dari server.');
       }
     }
+
+    // Perbarui berkala agar perubahan data dari server segera terlihat tanpa memuat ulang halaman.
+    setInterval(muatStatistikPengunjung, 30000);
 
     async function catatPengunjung() {
       const kunciSesi = 'ppid-man-lhokseumawe-kunjungan-sesi-v2';
@@ -867,6 +921,69 @@
       skala = nilai;
       document.body.style.fontSize = (16 * skala) + 'px';
     }
+
+    // YouTube memerlukan interaksi pengguna sebelum pemutaran dapat dimulai.
+    const tombolMusik = document.getElementById('tombol-musik');
+    const panelMusik = document.getElementById('panel-musik');
+    const pembungkusPemutar = document.getElementById('pemutar-musik');
+    const idVideoYouTube = 'UMTJB6-HQqM';
+    let pemutarYouTube;
+    let musikAktif = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      pemutarYouTube = new YT.Player('youtube-player', {
+        width: '200',
+        height: '200',
+        videoId: idVideoYouTube,
+        playerVars: { autoplay: 0, controls: 1, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            if (musikAktif) pemutarYouTube.playVideo();
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.ENDED) matikanMusik();
+          }
+        }
+      });
+    };
+
+    const skripYouTube = document.createElement('script');
+    skripYouTube.src = 'https://www.youtube.com/iframe_api';
+    skripYouTube.async = true;
+    document.head.appendChild(skripYouTube);
+
+    function perbaruiKontrolMusik() {
+      tombolMusik.setAttribute('aria-pressed', String(musikAktif));
+      tombolMusik.classList.toggle('is-playing', musikAktif);
+      pembungkusPemutar.classList.toggle('is-visible', musikAktif);
+      pembungkusPemutar.setAttribute('aria-hidden', String(!musikAktif));
+    }
+
+    function putarMusik() {
+      musikAktif = true;
+      perbaruiKontrolMusik();
+      if (pemutarYouTube && typeof pemutarYouTube.playVideo === 'function') pemutarYouTube.playVideo();
+    }
+
+    function jedaMusik() {
+      musikAktif = false;
+      if (pemutarYouTube && typeof pemutarYouTube.pauseVideo === 'function') pemutarYouTube.pauseVideo();
+      perbaruiKontrolMusik();
+    }
+
+    function berhentiMusik() {
+      musikAktif = false;
+      if (pemutarYouTube && typeof pemutarYouTube.stopVideo === 'function') pemutarYouTube.stopVideo();
+      perbaruiKontrolMusik();
+    }
+
+    tombolMusik.addEventListener('click', () => {
+      panelMusik.hidden = !panelMusik.hidden;
+      tombolMusik.setAttribute('aria-expanded', String(!panelMusik.hidden));
+    });
+    document.getElementById('musik-putar').addEventListener('click', putarMusik);
+    document.getElementById('musik-jeda').addEventListener('click', jedaMusik);
+    document.getElementById('musik-berhenti').addEventListener('click', berhentiMusik);
 
     muatStatistik();
     catatPengunjung();
